@@ -4,12 +4,43 @@
   const algo = root.SaveSmartAlgo;
   const storage = root.SaveSmartStorage;
   const charts = root.SaveSmartCharts;
+  const cloud = root.SaveSmartCloud;
 
   let state = storage.loadState();
   let toastTimer = null;
+  let authMode = 'login'; // 'login' | 'register'
+  let lastCloudSyncTs = 0;
   const _nowInit = new Date();
   let calendarYear = _nowInit.getFullYear();
   let calendarMonth = _nowInit.getMonth();
+
+  function updateSyncStatusUI(syncState) {
+    const dot = $('topbarSyncDot');
+    const pill = $('profileSyncStatus');
+    if (dot) {
+      dot.classList.toggle('is-syncing', syncState === 'syncing');
+    }
+    if (pill) {
+      pill.className = 'sync-status-pill';
+      if (syncState === 'syncing') {
+        pill.classList.add('is-syncing');
+        pill.textContent = 'Đang đồng bộ đám mây...';
+      } else if (syncState === 'error') {
+        pill.classList.add('is-error');
+        pill.textContent = 'Lỗi đồng bộ — sẽ thử lại';
+      } else {
+        pill.classList.add('is-synced');
+        pill.textContent = 'Đã sao lưu & đồng bộ đa thiết bị';
+      }
+    }
+  }
+
+  function persistState() {
+    storage.saveState(state);
+    if (cloud && cloud.isConfigured() && cloud.getCurrentUser()) {
+      cloud.schedulePushState(state, updateSyncStatusUI);
+    }
+  }
 
   const $ = (id) => document.getElementById(id);
 
@@ -94,7 +125,7 @@
     tabsEl.querySelectorAll('.goal-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.activeGoalId = btn.getAttribute('data-goal-id');
-        storage.saveState(state);
+        persistState();
         resetEntryForm();
         renderAll();
       });
@@ -592,7 +623,7 @@
   function deleteEntry(id) {
     state.entries = state.entries.filter((e) => e.id !== id);
     state.isDemo = false;
-    storage.saveState(state);
+    persistState();
     renderAll();
     showToast('Đã xóa bản ghi thu – chi.');
   }
@@ -653,7 +684,7 @@
         : 'Đã lưu Thu – Chi và cập nhật biểu đồ tròn!');
     }
 
-    storage.saveState(state);
+    persistState();
     resetEntryForm();
     renderAll();
   }
@@ -754,7 +785,7 @@
       showToast(`Đã tạo mục tiêu mới — sẵn sàng nhập thu chi theo ${algo.getPeriodConfig(trackingPeriod).lower}!`);
     }
 
-    storage.saveState(state);
+    persistState();
     closeGoalModal();
     resetEntryForm();
     renderAll();
@@ -763,13 +794,13 @@
   function initEvents() {
     $('btnTheme').addEventListener('click', () => {
       applyTheme(state.theme === 'dark' ? 'light' : 'dark');
-      storage.saveState(state);
+      persistState();
     });
 
     $('btnClearDemo').addEventListener('click', () => {
       state = storage.createEmptyState();
       state.theme = document.documentElement.getAttribute('data-theme') || 'light';
-      storage.saveState(state);
+      persistState();
       resetEntryForm();
       renderAll();
       showToast('Đã xóa dữ liệu mẫu. Bạn có thể đặt mục tiêu và nhập Thu – Chi ngay!');
@@ -778,7 +809,7 @@
     $('btnLoadDemo').addEventListener('click', () => {
       state = storage.createDemoState();
       state.theme = document.documentElement.getAttribute('data-theme') || 'light';
-      storage.saveState(state);
+      persistState();
       resetEntryForm();
       renderAll();
       showToast('Đã nạp lại bộ dữ liệu mẫu.');
@@ -802,7 +833,7 @@
       reader.onload = () => {
         try {
           state = storage.importStateJSON(reader.result);
-          storage.saveState(state);
+          persistState();
           applyTheme(state.theme);
           resetEntryForm();
           renderAll();
@@ -828,7 +859,7 @@
       state.goals = state.goals.filter((g) => g.id !== id);
       state.entries = state.entries.filter((e) => e.goalId !== id);
       state.activeGoalId = state.goals[0].id;
-      storage.saveState(state);
+      persistState();
       closeGoalModal();
       resetEntryForm();
       renderAll();
@@ -852,8 +883,14 @@
     $('goalModal').addEventListener('click', (ev) => {
       if (ev.target === $('goalModal')) closeGoalModal();
     });
+    $('authModal').addEventListener('click', (ev) => {
+      if (ev.target === $('authModal')) closeAuthModal();
+    });
     document.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Escape') closeGoalModal();
+      if (ev.key === 'Escape') {
+        closeGoalModal();
+        closeAuthModal();
+      }
     });
 
     // Entry Form
@@ -988,10 +1025,279 @@
     });
   }
 
+  // Account Auth & Multi-Device Cloud Sync UI
+  function setAuthMode(mode) {
+    authMode = mode === 'register' ? 'register' : 'login';
+    const isReg = authMode === 'register';
+    $('tabLogin').classList.toggle('is-active', !isReg);
+    $('tabLogin').setAttribute('aria-selected', String(!isReg));
+    $('tabRegister').classList.toggle('is-active', isReg);
+    $('tabRegister').setAttribute('aria-selected', String(isReg));
+    $('authNameGroup').hidden = !isReg;
+    $('authConfirmGroup').hidden = !isReg;
+    $('authForgotRow').hidden = isReg;
+    $('btnAuthSubmit').textContent = isReg ? 'Tạo tài khoản & Sao lưu ngay' : 'Đăng nhập & Đồng bộ';
+    $('authFormError').hidden = true;
+  }
+
+  function openAuthModal() {
+    $('authFormError').hidden = true;
+    $('cloudConfigNotice').hidden = Boolean(cloud && cloud.isConfigured());
+    refreshAccountUI(cloud ? cloud.getCurrentUser() : null);
+    $('authModal').hidden = false;
+  }
+
+  function closeAuthModal() {
+    $('authModal').hidden = true;
+  }
+
+  function getUserInitial(user) {
+    const src = (user && (user.displayName || user.email)) || 'U';
+    return src.trim().charAt(0).toUpperCase();
+  }
+
+  function refreshAccountUI(user) {
+    const btn = $('btnAccount');
+    const avatar = $('topbarAvatar');
+    const label = $('topbarAccountLabel');
+    const dot = $('topbarSyncDot');
+
+    if (user) {
+      const display = user.displayName || (user.email ? user.email.split('@')[0] : 'Tài khoản');
+      const initial = getUserInitial(user);
+      btn.classList.add('is-signed-in');
+      avatar.textContent = initial;
+      label.textContent = display;
+      dot.hidden = false;
+
+      $('authSignedOutView').hidden = true;
+      $('authSignedInView').hidden = false;
+      $('profileAvatarLg').textContent = initial;
+      $('profileDisplayName').textContent = display;
+      $('profileEmail').textContent = user.email || '';
+      $('profileGoalCount').textContent = String((state.goals || []).length);
+      $('profileEntryCount').textContent = String((state.entries || []).length);
+    } else {
+      btn.classList.remove('is-signed-in');
+      avatar.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>';
+      label.textContent = 'Đăng nhập';
+      dot.hidden = true;
+
+      $('authSignedOutView').hidden = false;
+      $('authSignedInView').hidden = true;
+    }
+  }
+
+  function applyRemoteCloudState(remoteData) {
+    if (!remoteData || !Array.isArray(remoteData.goals) || remoteData.goals.length === 0) return;
+    const remoteTs = Number(remoteData.updatedAt) || 0;
+    if (remoteTs && remoteTs <= lastCloudSyncTs) return;
+    lastCloudSyncTs = remoteTs;
+
+    state = {
+      version: 2,
+      isDemo: false,
+      activeGoalId: remoteData.activeGoalId && remoteData.goals.some((g) => g.id === remoteData.activeGoalId)
+        ? remoteData.activeGoalId
+        : remoteData.goals[0].id,
+      theme: remoteData.theme === 'dark' ? 'dark' : 'light',
+      goals: remoteData.goals,
+      entries: Array.isArray(remoteData.entries) ? remoteData.entries : []
+    };
+
+    storage.saveState(state);
+    applyTheme(state.theme);
+    renderAll();
+    refreshAccountUI(cloud ? cloud.getCurrentUser() : null);
+  }
+
+  async function handleSignedInSync(user) {
+    if (!user || !cloud) return;
+    updateSyncStatusUI('syncing');
+    try {
+      const remoteData = await cloud.pullStateFromCloud(user.uid);
+      if (remoteData && Array.isArray(remoteData.goals) && remoteData.goals.length > 0) {
+        applyRemoteCloudState(remoteData);
+        updateSyncStatusUI('synced');
+        showToast('Đã đồng bộ dữ liệu từ tài khoản của bạn!');
+      } else {
+        // Brand new account: back up current local state to cloud automatically
+        state.isDemo = false;
+        await cloud.pushStateToCloud(state, user.uid);
+        storage.saveState(state);
+        updateSyncStatusUI('synced');
+        refreshAccountUI(user);
+        showToast('Đã sao lưu dữ liệu hiện tại lên tài khoản đám mây!');
+      }
+
+      cloud.startRealtimeSync(user.uid, (updatedData) => {
+        applyRemoteCloudState(updatedData);
+        updateSyncStatusUI('synced');
+      });
+    } catch (err) {
+      updateSyncStatusUI('error');
+    }
+  }
+
+  function initAccountEvents() {
+    $('btnAccount').addEventListener('click', openAuthModal);
+    $('btnCloseAuthModal').addEventListener('click', closeAuthModal);
+    $('tabLogin').addEventListener('click', () => setAuthMode('login'));
+    $('tabRegister').addEventListener('click', () => setAuthMode('register'));
+
+    $('authForm').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const errEl = $('authFormError');
+      errEl.hidden = true;
+
+      if (!cloud || !cloud.isConfigured()) {
+        errEl.textContent = 'Chưa cấu hình Firebase. Vui lòng dán firebaseConfig vào js/firebase-config.js.';
+        errEl.hidden = false;
+        return;
+      }
+
+      const email = ($('authInputEmail').value || '').trim();
+      const password = $('authInputPassword').value || '';
+      const name = ($('authInputName').value || '').trim();
+      const confirm = $('authInputConfirm').value || '';
+
+      if (!email || !email.includes('@')) {
+        errEl.textContent = 'Vui lòng nhập địa chỉ email hợp lệ.';
+        errEl.hidden = false;
+        return;
+      }
+      if (password.length < 6) {
+        errEl.textContent = 'Mật khẩu phải có ít nhất 6 ký tự.';
+        errEl.hidden = false;
+        return;
+      }
+      if (authMode === 'register' && password !== confirm) {
+        errEl.textContent = 'Mật khẩu nhập lại không khớp.';
+        errEl.hidden = false;
+        return;
+      }
+
+      const submitBtn = $('btnAuthSubmit');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Đang xử lý...';
+
+      try {
+        if (authMode === 'register') {
+          await cloud.signUpWithEmail(email, password, name);
+          showToast('Tạo tài khoản thành công! Đang sao lưu dữ liệu...');
+        } else {
+          await cloud.signInWithEmail(email, password);
+          showToast('Đăng nhập thành công!');
+        }
+        $('authInputPassword').value = '';
+        $('authInputConfirm').value = '';
+        closeAuthModal();
+      } catch (err) {
+        errEl.textContent = err.message || 'Không thể đăng nhập.';
+        errEl.hidden = false;
+      } finally {
+        submitBtn.disabled = false;
+        setAuthMode(authMode);
+      }
+    });
+
+    $('btnGoogleLogin').addEventListener('click', async () => {
+      const errEl = $('authFormError');
+      errEl.hidden = true;
+      if (!cloud || !cloud.isConfigured()) {
+        errEl.textContent = 'Chưa cấu hình Firebase. Vui lòng dán firebaseConfig vào js/firebase-config.js.';
+        errEl.hidden = false;
+        return;
+      }
+      try {
+        await cloud.signInWithGoogle();
+        closeAuthModal();
+      } catch (err) {
+        errEl.textContent = err.message || 'Không thể đăng nhập bằng Google.';
+        errEl.hidden = false;
+      }
+    });
+
+    $('btnForgotPassword').addEventListener('click', async () => {
+      const errEl = $('authFormError');
+      errEl.hidden = true;
+      const email = ($('authInputEmail').value || '').trim();
+      if (!email || !email.includes('@')) {
+        errEl.textContent = 'Vui lòng nhập email trước khi bấm Quên mật khẩu.';
+        errEl.hidden = false;
+        $('authInputEmail').focus();
+        return;
+      }
+      try {
+        await cloud.resetPassword(email);
+        showToast('Đã gửi email đặt lại mật khẩu! Vui lòng kiểm tra hộp thư.');
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.hidden = false;
+      }
+    });
+
+    $('btnSyncNow').addEventListener('click', async () => {
+      if (!cloud || !cloud.getCurrentUser()) return;
+      updateSyncStatusUI('syncing');
+      try {
+        await cloud.pushStateToCloud(state);
+        updateSyncStatusUI('synced');
+        refreshAccountUI(cloud.getCurrentUser());
+        showToast('Đã sao lưu toàn bộ dữ liệu lên đám mây!');
+      } catch (err) {
+        updateSyncStatusUI('error');
+        showToast('Không thể sao lưu lúc này. Vui lòng thử lại.');
+      }
+    });
+
+    $('btnPullCloud').addEventListener('click', async () => {
+      if (!cloud || !cloud.getCurrentUser()) return;
+      updateSyncStatusUI('syncing');
+      try {
+        lastCloudSyncTs = 0;
+        const remote = await cloud.pullStateFromCloud();
+        if (remote) {
+          applyRemoteCloudState(remote);
+          updateSyncStatusUI('synced');
+          showToast('Đã tải bản sao lưu mới nhất từ đám mây!');
+        } else {
+          updateSyncStatusUI('synced');
+          showToast('Chưa có bản sao lưu nào trên đám mây.');
+        }
+      } catch (err) {
+        updateSyncStatusUI('error');
+        showToast('Không thể tải dữ liệu từ đám mây.');
+      }
+    });
+
+    $('btnSignOut').addEventListener('click', async () => {
+      if (!cloud) return;
+      await cloud.signOut();
+      closeAuthModal();
+      showToast('Đã đăng xuất tài khoản.');
+    });
+
+    if (cloud) {
+      cloud.initCloud({
+        onConfigStatus: (isReady) => {
+          $('cloudConfigNotice').hidden = isReady;
+        },
+        onAuthChange: (user) => {
+          refreshAccountUI(user);
+          if (user) {
+            handleSignedInSync(user);
+          }
+        }
+      });
+    }
+  }
+
   function init() {
     applyTheme(state.theme);
     resetEntryForm();
     initEvents();
+    initAccountEvents();
     initMobileNav();
 
     // Onboarding tour events
