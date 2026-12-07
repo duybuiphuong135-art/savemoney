@@ -1,17 +1,12 @@
 /**
  * SaveSmart — Cấu hình kết nối Firebase Cloud (Auth + Firestore)
- *
- * Để bật tính năng Đăng ký / Đăng nhập & Đồng bộ đa thiết bị:
- * 1. Tạo dự án miễn phí tại https://console.firebase.google.com
- * 2. Bật Authentication (Email/Password & Google) + Firestore Database
- * 3. Vào Project Settings -> Your apps -> Web (</>) -> copy firebaseConfig dán thay vào bên dưới
- * Xem hướng dẫn chi tiết (2 phút) trong tệp FIREBASE_SETUP.md
  */
 window.SAVESMART_FIREBASE_CONFIG = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: ''
+  apiKey: 'AIzaSyAEBRIpP5gO7LxG2diZgpVrHZxxS3CNAPs',
+  authDomain: 'savemoney-c6e2d.firebaseapp.com',
+  projectId: 'savemoney-c6e2d',
+  storageBucket: 'savemoney-c6e2d.firebasestorage.app',
+  messagingSenderId: '5155777020',
+  appId: '1:5155777020:web:369fb7667ff386b8296a79',
+  measurementId: 'G-R9C7L30F4P'
 };
