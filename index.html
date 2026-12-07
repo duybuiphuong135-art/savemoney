@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SaveSmart — Quản Lý Thu Chi &amp; Tiết Kiệm Thông Minh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Fira+Code:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="topbar" role="banner">
+    <div class="topbar-inner container">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z" />
+            <path d="M2 9v1c0 1.1.9 2 2 2h1" />
+            <path d="M16 11h.01" />
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">SaveSmart</span>
+          <span class="brand-subtitle">Theo dõi Thu – Chi &amp; Tiết kiệm mục tiêu</span>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="streak-pill is-extinguished" id="topbarStreakPill" title="Chuỗi ngày để dành liên tiếp">
+          <svg class="flame-svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <path d="M12.5 2.2c.3 2.5-1.1 4.2-2.4 5.7-1.4 1.6-2.8 3.2-2.8 5.9 0 3.3 2.6 6 5.9 6 3.5 0 6.1-2.8 6.1-6.5 0-3.1-1.6-5.7-3.4-7.4-.2 1.4-.9 2.3-1.8 2.8.2-2.4-.2-4.8-1.6-6.5zm-.2 14.9c-1.4 0-2.5-1.1-2.5-2.5 0-1.2.6-2.1 1.5-3 .3 1 .9 1.6 1.6 1.9.1-.8.4-1.4.8-1.9.8.9 1.3 2 1.3 3.1 0 1.3-1.2 2.4-2.7 2.4z" />
+          </svg>
+          <span class="streak-pill-count" id="topbarStreakCount">0 ngày</span>
+        </div>
+
+        <div class="active-cycle-badge" id="activeCycleBadge" title="Chu kỳ thu chi được chọn khi đặt mục tiêu">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+          <span>Chu kỳ: <strong id="topbarPeriodLabel">Theo Ngày</strong></span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="btnExport" title="Xuất dữ liệu JSON" aria-label="Xuất dữ liệu JSON">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span class="hide-sm">Xuất</span>
+        </button>
+        <label class="icon-btn" for="inputImport" title="Nhập dữ liệu JSON" aria-label="Nhập dữ liệu JSON">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <span class="hide-sm">Nhập</span>
+          <input type="file" id="inputImport" accept="application/json" hidden />
+        </label>
+        <button type="button" class="icon-btn" id="btnTheme" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối">
+          <svg id="iconSun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <circle cx="12" cy="12" r="5" />
+            <line x1="12" y1="1" x2="12" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="23" />
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+            <line x1="1" y1="12" x2="3" y2="12" />
+            <line x1="21" y1="12" x2="23" y2="12" />
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+          </svg>
+          <svg id="iconMoon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content" id="mainContent">
+    <!-- Demo Banner -->
+    <div class="demo-banner" id="demoBanner" hidden>
+      <div class="demo-banner-left">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="16" x2="12" y2="12" />
+          <line x1="12" y1="8" x2="12.01" y2="8" />
+        </svg>
+        <span>Đang hiển thị <strong>dữ liệu mẫu</strong> (gồm 1 mục tiêu theo Ngày có ngày Chi &gt; Thu và 1 mục tiêu theo Tháng).</span>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline" id="btnClearDemo">Xóa dữ liệu mẫu &amp; tự nhập</button>
+    </div>
+
+    <!-- Section 1: BIG Visual Overview of THU - CHI - TIẾT KIỆM -->
+    <section class="card summary-hero" aria-label="Tổng quan Thu, Chi và Tiết kiệm">
+      <div class="goal-tabs-bar">
+        <div class="goal-tabs" id="goalTabs" role="tablist" aria-label="Danh sách mục tiêu tiết kiệm"></div>
+        <div class="goal-actions">
+          <button type="button" class="btn btn-sm btn-primary" id="btnNewGoal">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+            Đặt mục tiêu mới
+          </button>
+          <button type="button" class="btn btn-sm btn-outline" id="btnEditGoal">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
+            Tùy chỉnh mục tiêu
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 Big Primary Metrics: THU / CHI / TIẾT KIỆM -->
+      <div class="big-metrics-grid">
+        <article class="big-metric-card metric-income">
+          <div class="big-metric-top">
+            <span class="big-metric-label">TỔNG THU NHẬP</span>
+            <span class="metric-icon icon-income" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5" /><polyline points="5 12 12 5 19 12" /></svg>
+            </span>
+          </div>
+          <div class="big-metric-value" id="heroTotalIncome">0 đ</div>
+          <div class="big-metric-sub" id="heroAvgIncome">Trung bình: 0 đ / ngày</div>
+        </article>
+
+        <article class="big-metric-card metric-expense">
+          <div class="big-metric-top">
+            <span class="big-metric-label">TỔNG CHI TIÊU</span>
+            <span class="metric-icon icon-expense" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19" /><polyline points="19 12 12 19 5 12" /></svg>
+            </span>
+          </div>
+          <div class="big-metric-value" id="heroTotalExpense">0 đ</div>
+          <div class="big-metric-sub" id="heroAvgExpense">Trung bình: 0 đ / ngày</div>
+        </article>
+
+        <article class="big-metric-card metric-savings" id="heroSavingsCard">
+          <div class="big-metric-top">
+            <span class="big-metric-label">TIẾT KIỆM ĐƯỢC (THU - CHI)</span>
+            <span class="metric-icon icon-savings" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>
+            </span>
+          </div>
+          <div class="big-metric-value" id="heroTotalSavedNet">0 đ</div>
+          <div class="big-metric-sub" id="heroAvgNet">Trung bình: 0 đ / ngày</div>
+        </article>
+      </div>
+
+      <!-- Visual Ratio Bar -->
+      <div id="cashflowVisualBar" class="cashflow-visual-bar"></div>
+    </section>
+
+    <!-- Section 2: Donut Chart Progress + Algorithmic Required Savings -->
+    <section class="card goal-progress-card" aria-label="Biểu đồ tròn tiến độ tiết kiệm và định mức">
+      <div class="goal-donut-grid">
+        <div class="donut-section">
+          <div class="goal-eyebrow">
+            <span class="status-pill" id="goalStatusPill">Đang theo dõi</span>
+            <span class="goal-dates" id="goalDateRange"></span>
+            <span class="goal-days-chip" id="goalDaysRemainingLabel">Còn 0 ngày</span>
+          </div>
+          <h1 class="goal-title" id="goalTitle">Mục tiêu tiết kiệm</h1>
+          <p class="goal-target-line">
+            Hạn mức mục tiêu: <strong id="goalTargetAmount">0 đ</strong>
+            <span class="dot-sep">·</span>
+            Tiền có sẵn ban đầu: <strong id="goalInitialSaved">0 đ</strong>
+          </p>
+          <!-- SVG Donut Chart rendered here -->
+          <div id="goalDonutChart"></div>
+        </div>
+
+        <div class="pace-panel">
+          <div class="pace-panel-header">
+            <span class="pace-title">Thuật toán tính mức cần tiết kiệm</span>
+            <span class="pace-sub">Tự động cập nhật theo số tiền còn thiếu &amp; thời hạn</span>
+          </div>
+          <div class="pace-cards-vertical">
+            <div class="pace-row-card" data-period-card="day">
+              <div>
+                <div class="pace-period-row">
+                  <span class="pace-period">Cần tiết kiệm mỗi Ngày</span>
+                  <span class="pace-badge">Chu kỳ mục tiêu</span>
+                </div>
+                <div class="pace-compare" id="paceBaseDay">Kế hoạch gốc: 0 đ</div>
+              </div>
+              <div class="pace-value" id="paceValDay">0 đ</div>
+            </div>
+
+            <div class="pace-row-card" data-period-card="week">
+              <div>
+                <div class="pace-period-row">
+                  <span class="pace-period">Cần tiết kiệm mỗi Tuần</span>
+                  <span class="pace-badge">Chu kỳ mục tiêu</span>
+                </div>
+                <div class="pace-compare" id="paceBaseWeek">Kế hoạch gốc: 0 đ</div>
+              </div>
+              <div class="pace-value" id="paceValWeek">0 đ</div>
+            </div>
+
+            <div class="pace-row-card" data-period-card="month">
+              <div>
+                <div class="pace-period-row">
+                  <span class="pace-period">Cần tiết kiệm mỗi Tháng</span>
+                  <span class="pace-badge">Chu kỳ mục tiêu</span>
+                </div>
+                <div class="pace-compare" id="paceBaseMonth">Kế hoạch gốc: 0 đ</div>
+              </div>
+              <div class="pace-value" id="paceValMonth">0 đ</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Main 2-Column Workspace -->
+    <div class="workspace-grid">
+      <!-- Left Column: Next-Day Recovery Prediction + Strategies + Health Insights -->
+      <div class="workspace-main">
+        <!-- Next-Period Recovery Alert (Prominent when Chi > Thu!) -->
+        <section class="card recovery-card" id="recoveryCard" aria-label="Dự đoán mức thu và chi cho kỳ tiếp theo">
+          <div class="recovery-header">
+            <div class="recovery-badge" id="recoveryBadge">Dự đoán ngày hôm sau</div>
+            <h2 class="section-title" id="recoveryTitle">Dự đoán Thu – Chi cho ngày hôm sau</h2>
+            <p class="section-desc" id="recoveryDesc"></p>
+          </div>
+          <div class="recovery-metrics" id="recoveryMetrics"></div>
+        </section>
+
+        <!-- Direct Goal Prediction: Only Income Needed & Minimum Expense (50k-100k floor) -->
+        <section class="card" aria-label="Dự đoán mức thu nhập và chi tiêu để đạt mục tiêu">
+          <div class="section-header compact">
+            <div>
+              <h2 class="section-title">Dự đoán Thu – Chi để Đạt Mục tiêu (theo <span class="js-period-label">ngày</span>)</h2>
+              <p class="section-desc">Khuyến khích tăng thu và giảm chi (mức chi tối thiểu thực tế khoảng 50k – 100k/ngày).</p>
+            </div>
+          </div>
+          <div class="direct-predict-grid" id="directPredictGrid"></div>
+          <div class="comparison-wrap">
+            <h3 class="sub-heading">So sánh Hiện tại vs Mục tiêu đề xuất (<span class="js-period-label">ngày</span>)</h3>
+            <div id="comparisonChart"></div>
+          </div>
+        </section>
+
+        <!-- Weekly Summary & Expense Frequency Ranking -->
+        <section class="card" aria-label="Tổng kết tuần và tần suất chi tiêu">
+          <div class="section-header compact">
+            <div>
+              <h2 class="section-title">Tổng kết Tuần &amp; Tần suất Chi tiêu</h2>
+              <p class="section-desc" id="weeklyDateRange">Thống kê 7 ngày gần nhất — sắp xếp nhóm chi xuất hiện nhiều nhất để bạn tự đánh giá.</p>
+            </div>
+          </div>
+
+          <div class="weekly-mini-stats" id="weeklyMiniStats"></div>
+          <div class="weekly-ranking-list" id="weeklyRankingList"></div>
+          <div class="weekly-reflection" id="weeklyReflection"></div>
+        </section>
+
+        <!-- Health Score & Smart Commentary -->
+        <section class="card advisory-card">
+          <div class="health-header">
+            <div class="score-ring" id="healthScoreRing">
+              <span class="score-number" id="healthScoreNumber">0</span>
+              <span class="score-max">/100</span>
+            </div>
+            <div class="health-meta">
+              <span class="mini-label">Đánh giá tổng quan</span>
+              <div class="health-grade" id="healthGrade">Đang phân tích...</div>
+              <p class="health-headline" id="healthHeadline"></p>
+            </div>
+          </div>
+          <div class="insights-list" id="insightsList"></div>
+        </section>
+      </div>
+
+      <!-- Right Column: Simplified Thu/Chi Form + Instant Evaluation + History -->
+      <aside class="workspace-side" aria-label="Nhập thu chi và lịch sử">
+        <!-- Simplified Income & Expense Entry Form -->
+        <section class="card entry-card">
+          <div class="section-header compact">
+            <div>
+              <h2 class="section-title" id="entryFormTitle">Nhập Thu &amp; Chi</h2>
+              <p class="section-desc">Đang nhập theo chu kỳ mục tiêu: <strong class="text-blue" id="entryCycleLabel">Theo Ngày</strong></p>
+            </div>
+          </div>
+
+          <form id="entryForm" class="tx-form" novalidate>
+            <input type="hidden" id="entryEditId" value="" />
+
+            <div class="form-group">
+              <label for="entryDate">Ngày / Tháng / Năm</label>
+              <input type="date" id="entryDate" required />
+            </div>
+
+            <div class="form-group">
+              <label for="entryIncome" class="label-income">Số tiền THU được (VNĐ)</label>
+              <input type="text" inputmode="numeric" id="entryIncome" placeholder="Ví dụ: 500.000" autocomplete="off" />
+              <div class="quick-chips" aria-label="Thêm nhanh tiền thu">
+                <button type="button" class="chip-btn" data-add-field="entryIncome" data-val="100000">+100k</button>
+                <button type="button" class="chip-btn" data-add-field="entryIncome" data-val="500000">+500k</button>
+                <button type="button" class="chip-btn" data-add-field="entryIncome" data-val="1000000">+1tr</button>
+                <button type="button" class="chip-btn" data-add-field="entryIncome" data-val="5000000">+5tr</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="entryExpense" class="label-expense">Số tiền CHI ra (VNĐ)</label>
+              <input type="text" inputmode="numeric" id="entryExpense" placeholder="Ví dụ: 250.000" autocomplete="off" />
+              <div class="quick-chips" aria-label="Thêm nhanh tiền chi">
+                <button type="button" class="chip-btn" data-add-field="entryExpense" data-val="50000">+50k</button>
+                <button type="button" class="chip-btn" data-add-field="entryExpense" data-val="200000">+200k</button>
+                <button type="button" class="chip-btn" data-add-field="entryExpense" data-val="500000">+500k</button>
+                <button type="button" class="chip-btn" data-add-field="entryExpense" data-val="1000000">+1tr</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Hạng mục đã chi (chọn nhiều lựa chọn)</label>
+              <div class="tag-picker" id="entryTagPicker" role="group" aria-label="Chọn hạng mục chi tiêu">
+                <label class="tag-option">
+                  <input type="checkbox" name="entryTags" value="shopping" />
+                  <span class="tag-pill-ui">Mua sắm</span>
+                </label>
+                <label class="tag-option">
+                  <input type="checkbox" name="entryTags" value="food" />
+                  <span class="tag-pill-ui">Ăn</span>
+                </label>
+                <label class="tag-option">
+                  <input type="checkbox" name="entryTags" value="drink" />
+                  <span class="tag-pill-ui">Uống</span>
+                </label>
+                <label class="tag-option">
+                  <input type="checkbox" name="entryTags" value="other" />
+                  <span class="tag-pill-ui">Khác</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="entryNote">Ghi chú ngắn (tùy chọn)</label>
+              <input type="text" id="entryNote" placeholder="Ví dụ: Lương ngày, tiền ăn, sửa xe..." maxlength="100" />
+            </div>
+
+            <div class="form-error" id="entryFormError" role="alert" hidden></div>
+
+            <div class="form-submit-row">
+              <button type="submit" class="btn btn-primary btn-block" id="entrySubmitBtn">Lưu &amp; Đánh giá ngay</button>
+              <button type="button" class="btn btn-outline" id="entryCancelEditBtn" hidden>Hủy sửa</button>
+            </div>
+          </form>
+
+          <!-- Instant Evaluation Box for Latest / Just-Submitted Entry -->
+          <div class="instant-eval-box" id="instantEvalBox" hidden></div>
+        </section>
+
+        <!-- History Ledger + Savings Calendar & Streak -->
+        <section class="card">
+          <div class="section-header compact">
+            <div>
+              <h2 class="section-title">Lịch sử Tiết kiệm (<span id="entryCountBadge">0</span>)</h2>
+              <p class="section-desc">Theo dõi chuỗi ngày giữ lửa và lịch đánh dấu ngày đã để dành.</p>
+            </div>
+            <button type="button" class="btn btn-xs btn-outline" id="btnLoadDemo" title="Nạp lại dữ liệu mẫu">Dữ liệu mẫu</button>
+          </div>
+
+          <!-- Streak Motivation Banner -->
+          <div class="streak-banner is-extinguished" id="streakBanner">
+            <div class="streak-flame-circle" id="streakFlameCircle" aria-hidden="true">
+              <svg class="flame-svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                <path d="M12.5 2.2c.3 2.5-1.1 4.2-2.4 5.7-1.4 1.6-2.8 3.2-2.8 5.9 0 3.3 2.6 6 5.9 6 3.5 0 6.1-2.8 6.1-6.5 0-3.1-1.6-5.7-3.4-7.4-.2 1.4-.9 2.3-1.8 2.8.2-2.4-.2-4.8-1.6-6.5zm-.2 14.9c-1.4 0-2.5-1.1-2.5-2.5 0-1.2.6-2.1 1.5-3 .3 1 .9 1.6 1.6 1.9.1-.8.4-1.4.8-1.9.8.9 1.3 2 1.3 3.1 0 1.3-1.2 2.4-2.7 2.4z" />
+              </svg>
+            </div>
+            <div class="streak-banner-info">
+              <div class="streak-banner-top">
+                <strong id="streakBannerTitle">Chuỗi 0 ngày liên tiếp</strong>
+                <span class="streak-record-tag" id="streakRecordTag">Kỷ lục: 0 ngày</span>
+              </div>
+              <p class="streak-banner-desc" id="streakBannerDesc">Hãy nhập 1 ngày có Thu &gt; Chi để thắp sáng ngọn lửa tiết kiệm!</p>
+            </div>
+          </div>
+
+          <!-- Monthly Savings Calendar -->
+          <div class="calendar-box" id="savingsCalendar"></div>
+
+          <div class="tx-list" id="entryList"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Modal: Create / Edit Goal (with Tracking Period selector!) -->
+  <div class="modal-backdrop" id="goalModal" hidden role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="goalModalTitle">Đặt Mục tiêu Tiết kiệm</h2>
+        <button type="button" class="icon-btn" id="btnCloseGoalModal" aria-label="Đóng hộp thoại">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
+      </div>
+      <form id="goalForm" class="modal-body" novalidate>
+        <input type="hidden" id="goalFormId" value="" />
+
+        <div class="form-group">
+          <label for="goalInputName">Tên mục tiêu</label>
+          <input type="text" id="goalInputName" placeholder="Ví dụ: Quỹ mua xe, Quỹ dự phòng..." required maxlength="80" />
+        </div>
+
+        <div class="form-group">
+          <label>Chọn chu kỳ nhập Thu – Chi (tùy theo nghề nghiệp / thói quen)</label>
+          <div class="cycle-selector" role="radiogroup" aria-label="Chu kỳ nhập thu chi">
+            <label class="cycle-option">
+              <input type="radio" name="goalTrackingPeriod" value="day" checked />
+              <span class="cycle-box">
+                <strong>Theo Ngày</strong>
+                <small>Bán hàng, tài xế, thu chi hằng ngày</small>
+              </span>
+            </label>
+            <label class="cycle-option">
+              <input type="radio" name="goalTrackingPeriod" value="week" />
+              <span class="cycle-box">
+                <strong>Theo Tuần</strong>
+                <small>Freelance, nhận tiền theo tuần</small>
+              </span>
+            </label>
+            <label class="cycle-option">
+              <input type="radio" name="goalTrackingPeriod" value="month" />
+              <span class="cycle-box">
+                <strong>Theo Tháng</strong>
+                <small>Lương văn phòng, cố định tháng</small>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="goalInputTarget">Hạn mức mục tiêu (VNĐ)</label>
+            <input type="text" inputmode="numeric" id="goalInputTarget" placeholder="20.000.000" required />
+            <div class="quick-chips">
+              <button type="button" class="chip-btn" data-set-target="10000000">10tr</button>
+              <button type="button" class="chip-btn" data-set-target="20000000">20tr</button>
+              <button type="button" class="chip-btn" data-set-target="50000000">50tr</button>
+              <button type="button" class="chip-btn" data-set-target="100000000">100tr</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="goalInputInitial">Tiền tiết kiệm có sẵn ban đầu (VNĐ)</label>
+            <input type="text" inputmode="numeric" id="goalInputInitial" placeholder="0" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Tùy chỉnh thời gian hoàn thành</label>
+          <div class="duration-helper">
+            <input type="number" id="goalDurationVal" min="1" max="3650" value="3" aria-label="Số lượng thời gian" />
+            <select id="goalDurationUnit" aria-label="Đơn vị thời gian">
+              <option value="day">Ngày</option>
+              <option value="week">Tuần</option>
+              <option value="month" selected>Tháng</option>
+            </select>
+            <button type="button" class="btn btn-sm btn-secondary" id="btnApplyDuration">Tính ngày đích</button>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="goalInputStart">Ngày bắt đầu</label>
+            <input type="date" id="goalInputStart" required />
+          </div>
+          <div class="form-group">
+            <label for="goalInputEnd">Ngày mục tiêu (Hạn chót)</label>
+            <input type="date" id="goalInputEnd" required />
+          </div>
+        </div>
+
+        <div class="form-error" id="goalFormError" role="alert" hidden></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger-outline" id="btnDeleteGoal" hidden>Xóa mục tiêu</button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-outline" id="btnCancelGoalModal">Hủy</button>
+            <button type="submit" class="btn btn-primary">Lưu mục tiêu</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/algorithms.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
