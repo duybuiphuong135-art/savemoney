@@ -47,6 +47,14 @@
       </div>
 
       <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="btnShowGuide" title="Xem lại hướng dẫn sử dụng" aria-label="Xem hướng dẫn sử dụng">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          <span class="hide-sm">Hướng dẫn</span>
+        </button>
         <button type="button" class="icon-btn" id="btnExport" title="Xuất dữ liệu JSON" aria-label="Xuất dữ liệu JSON">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -99,7 +107,7 @@
     </div>
 
     <!-- Section 1: BIG Visual Overview of THU - CHI - TIẾT KIỆM -->
-    <section class="card summary-hero" aria-label="Tổng quan Thu, Chi và Tiết kiệm">
+    <section class="card summary-hero" id="sectionOverview" aria-label="Tổng quan Thu, Chi và Tiết kiệm">
       <div class="goal-tabs-bar">
         <div class="goal-tabs" id="goalTabs" role="tablist" aria-label="Danh sách mục tiêu tiết kiệm"></div>
         <div class="goal-actions">
@@ -116,7 +124,7 @@
 
       <!-- 3 Big Primary Metrics: THU / CHI / TIẾT KIỆM -->
       <div class="big-metrics-grid">
-        <article class="big-metric-card metric-income">
+        <article class="big-metric-card metric-income" id="heroIncomeCard">
           <div class="big-metric-top">
             <span class="big-metric-label">TỔNG THU NHẬP</span>
             <span class="metric-icon icon-income" aria-hidden="true">
@@ -127,7 +135,7 @@
           <div class="big-metric-sub" id="heroAvgIncome">Trung bình: 0 đ / ngày</div>
         </article>
 
-        <article class="big-metric-card metric-expense">
+        <article class="big-metric-card metric-expense" id="heroExpenseCard">
           <div class="big-metric-top">
             <span class="big-metric-label">TỔNG CHI TIÊU</span>
             <span class="metric-icon icon-expense" aria-hidden="true">
@@ -231,7 +239,7 @@
         </section>
 
         <!-- Direct Goal Prediction: Only Income Needed & Minimum Expense (50k-100k floor) -->
-        <section class="card" aria-label="Dự đoán mức thu nhập và chi tiêu để đạt mục tiêu">
+        <section class="card" id="sectionForecast" aria-label="Dự đoán mức thu nhập và chi tiêu để đạt mục tiêu">
           <div class="section-header compact">
             <div>
               <h2 class="section-title">Dự đoán Thu – Chi để Đạt Mục tiêu (theo <span class="js-period-label">ngày</span>)</h2>
@@ -279,7 +287,7 @@
       <!-- Right Column: Simplified Thu/Chi Form + Instant Evaluation + History -->
       <aside class="workspace-side" aria-label="Nhập thu chi và lịch sử">
         <!-- Simplified Income & Expense Entry Form -->
-        <section class="card entry-card">
+        <section class="card entry-card" id="sectionEntry">
           <div class="section-header compact">
             <div>
               <h2 class="section-title" id="entryFormTitle">Nhập Thu &amp; Chi</h2>
@@ -357,7 +365,7 @@
         </section>
 
         <!-- History Ledger + Savings Calendar & Streak -->
-        <section class="card">
+        <section class="card" id="sectionHistory">
           <div class="section-header compact">
             <div>
               <h2 class="section-title">Lịch sử Tiết kiệm (<span id="entryCountBadge">0</span>)</h2>
@@ -486,6 +494,42 @@
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Mobile-only Bottom Navigation Bar -->
+  <nav class="mobile-bottom-nav" aria-label="Điều hướng nhanh trên điện thoại">
+    <button type="button" class="mnav-btn is-active" data-scroll-target="sectionOverview">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></svg>
+      <span>Tổng quan</span>
+    </button>
+    <button type="button" class="mnav-btn" data-scroll-target="sectionEntry">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="16" /><line x1="8" y1="12" x2="16" y2="12" /></svg>
+      <span>Nhập Thu/Chi</span>
+    </button>
+    <button type="button" class="mnav-btn" data-scroll-target="sectionForecast">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18" /><polyline points="17 6 23 6 23 12" /></svg>
+      <span>Dự đoán</span>
+    </button>
+    <button type="button" class="mnav-btn" data-scroll-target="sectionHistory">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
+      <span>Lịch sử</span>
+    </button>
+  </nav>
+
+  <!-- Onboarding Guide Overlay (First-time users only) -->
+  <div class="tour-backdrop" id="tourBackdrop" hidden></div>
+  <div class="tour-card" id="tourCard" hidden role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+    <div class="tour-head">
+      <span class="tour-step-pill" id="tourStepPill">Bước 1 / 5</span>
+      <button type="button" class="tour-skip-btn" id="btnTourSkip">Bỏ qua hướng dẫn</button>
+    </div>
+    <h3 class="tour-title" id="tourTitle">Hướng dẫn sử dụng</h3>
+    <p class="tour-desc" id="tourDesc"></p>
+    <div class="tour-dots" id="tourDots" aria-hidden="true"></div>
+    <div class="tour-footer">
+      <button type="button" class="btn btn-sm btn-outline" id="btnTourPrev">Quay lại</button>
+      <button type="button" class="btn btn-sm btn-primary" id="btnTourNext">Tiếp theo</button>
     </div>
   </div>
 

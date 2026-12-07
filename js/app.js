@@ -877,11 +877,149 @@
     bindCurrencyFormatting($('goalInputInitial'));
   }
 
+  const ONBOARDING_KEY = 'savesmart_onboarding_done_v1';
+
+  const TOUR_STEPS = [
+    {
+      targetId: 'btnNewGoal',
+      title: '1. Đặt mục tiêu mới',
+      desc: 'Nhấn vào đây để tạo mục tiêu tiết kiệm, đặt số tiền đích, thời hạn và chọn chu kỳ nhập Thu – Chi (Theo Ngày, Tuần hoặc Tháng) phù hợp với công việc của bạn.'
+    },
+    {
+      targetId: 'sectionEntry',
+      title: '2. Nhập Thu & Chi hằng ngày',
+      desc: 'Chọn Ngày/Tháng/Năm, nhập số tiền Thu được, số tiền Chi ra và tích chọn nhiều hạng mục (Mua sắm, Ăn, Uống, Khác). Hệ thống sẽ tự đánh giá ngay sau khi lưu.'
+    },
+    {
+      targetId: 'heroIncomeCard',
+      title: '3. Tổng thu nhập',
+      desc: 'Theo dõi tổng số tiền bạn đã kiếm được cùng mức thu trung bình mỗi kỳ để biết nguồn thu hiện tại có đủ đạt mục tiêu hay không.'
+    },
+    {
+      targetId: 'heroExpenseCard',
+      title: '4. Tổng chi tiêu',
+      desc: 'Hiển thị tổng số tiền bạn đã chi ra và tỷ lệ % chi tiêu so với thu nhập. Nếu Chi > Thu, hệ thống sẽ cảnh báo và dự đoán mức Thu – Chi cần bù cho ngày hôm sau.'
+    },
+    {
+      targetId: 'heroSavingsCard',
+      title: '5. Tổng tiết kiệm (Thu − Chi)',
+      desc: 'Số tiền thực tế bạn giữ lại được sau khi trừ chi tiêu. Con số này tự động cập nhật lên Biểu đồ tròn mục tiêu và thắp sáng ngọn lửa giữ chuỗi khi bạn để dành đủ 2 ngày liên tiếp!'
+    }
+  ];
+
+  let tourIndex = 0;
+  let tourActive = false;
+
+  function clearTourHighlight() {
+    document.querySelectorAll('.tour-highlight').forEach((el) => {
+      el.classList.remove('tour-highlight');
+    });
+  }
+
+  function hasCompletedOnboarding() {
+    try {
+      return root.localStorage.getItem(ONBOARDING_KEY) === 'true';
+    } catch (e) {
+      return true;
+    }
+  }
+
+  function markOnboardingDone() {
+    try {
+      root.localStorage.setItem(ONBOARDING_KEY, 'true');
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  function renderTourStep() {
+    if (!tourActive) return;
+    clearTourHighlight();
+    const step = TOUR_STEPS[tourIndex];
+    if (!step) return;
+
+    $('tourStepPill').textContent = `Bước ${tourIndex + 1} / ${TOUR_STEPS.length}`;
+    $('tourTitle').textContent = step.title;
+    $('tourDesc').textContent = step.desc;
+    $('btnTourPrev').hidden = tourIndex === 0;
+    $('btnTourNext').textContent = tourIndex === TOUR_STEPS.length - 1 ? 'Bắt đầu sử dụng' : 'Tiếp theo';
+
+    $('tourDots').innerHTML = TOUR_STEPS.map((_, idx) => (
+      `<span class="tour-dot ${idx === tourIndex ? 'is-active' : ''}"></span>`
+    )).join('');
+
+    const targetEl = $(step.targetId);
+    if (targetEl) {
+      targetEl.classList.add('tour-highlight');
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  function startTour(forceOpen) {
+    if (!forceOpen && hasCompletedOnboarding()) return;
+    tourIndex = 0;
+    tourActive = true;
+    $('tourBackdrop').hidden = false;
+    $('tourCard').hidden = false;
+    renderTourStep();
+  }
+
+  function closeTour() {
+    tourActive = false;
+    clearTourHighlight();
+    $('tourBackdrop').hidden = true;
+    $('tourCard').hidden = true;
+    markOnboardingDone();
+  }
+
+  function initMobileNav() {
+    const navButtons = document.querySelectorAll('.mnav-btn');
+    navButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-scroll-target');
+        const target = $(targetId);
+        navButtons.forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        if (target) {
+          const y = target.getBoundingClientRect().top + window.scrollY - 70;
+          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        }
+      });
+    });
+  }
+
   function init() {
     applyTheme(state.theme);
     resetEntryForm();
     initEvents();
+    initMobileNav();
+
+    // Onboarding tour events
+    $('btnShowGuide').addEventListener('click', () => startTour(true));
+    $('btnTourSkip').addEventListener('click', closeTour);
+    $('tourBackdrop').addEventListener('click', closeTour);
+    $('btnTourPrev').addEventListener('click', () => {
+      if (tourIndex > 0) {
+        tourIndex -= 1;
+        renderTourStep();
+      }
+    });
+    $('btnTourNext').addEventListener('click', () => {
+      if (tourIndex < TOUR_STEPS.length - 1) {
+        tourIndex += 1;
+        renderTourStep();
+      } else {
+        closeTour();
+        showToast('Chúc bạn sớm đạt mục tiêu tiết kiệm!');
+      }
+    });
+
     renderAll();
+
+    // Auto-show guide ONLY for first-time users
+    if (!hasCompletedOnboarding()) {
+      setTimeout(() => startTour(false), 350);
+    }
   }
 
   if (document.readyState === 'loading') {

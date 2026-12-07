@@ -1843,6 +1843,118 @@ label.icon-btn:focus-within {
 .text-green { color: var(--success); }
 .text-danger { color: var(--danger); }
 
+/* Onboarding Tour (First-time users) */
+.tour-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(2px);
+}
+
+.tour-backdrop[hidden],
+.tour-card[hidden] {
+  display: none;
+}
+
+.tour-highlight {
+  position: relative !important;
+  z-index: 98 !important;
+  box-shadow: 0 0 0 4px #F59E0B, 0 0 0 10px rgba(245, 158, 11, 0.25) !important;
+  border-radius: var(--radius-md);
+}
+
+.tour-card {
+  position: fixed;
+  z-index: 100;
+  bottom: 24px;
+  right: 24px;
+  width: min(390px, calc(100vw - 24px));
+  background: var(--surface);
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-lg);
+}
+
+.tour-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.tour-step-pill {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.tour-skip-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+
+.tour-skip-btn:hover {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.tour-title {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.tour-desc {
+  margin: 0 0 14px;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.tour-dots {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.tour-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.tour-dot.is-active {
+  width: 22px;
+  background: var(--primary);
+}
+
+.tour-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Mobile-only Bottom Navigation (Hidden on Desktop!) */
+.mobile-bottom-nav {
+  display: none;
+}
+
 /* Toast */
 .toast {
   position: fixed;
@@ -1878,13 +1990,204 @@ label.icon-btn:focus-within {
   }
 }
 
+@media (max-width: 768px) {
+  body {
+    overflow-x: hidden;
+  }
+
+  .main-content {
+    padding-top: 14px;
+    padding-bottom: 88px; /* Space for mobile bottom nav */
+    gap: 14px;
+  }
+
+  .topbar-inner {
+    min-height: 56px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    gap: 8px;
+  }
+
+  .brand-subtitle {
+    display: none;
+  }
+
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+
+  .brand-title {
+    font-size: 1rem;
+  }
+
+  .active-cycle-badge {
+    display: none;
+  }
+
+  .streak-pill {
+    padding: 5px 10px;
+    font-size: 0.8rem;
+  }
+
+  .icon-btn {
+    padding: 7px 9px;
+  }
+
+  .card {
+    padding: 15px;
+    border-radius: var(--radius-md);
+  }
+
+  /* Scrollable goal tabs on mobile */
+  .goal-tabs-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+  }
+
+  .goal-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+
+  .goal-tab {
+    flex-shrink: 0;
+    padding: 8px 14px;
+  }
+
+  .goal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .goal-actions .btn {
+    min-height: 42px;
+    width: 100%;
+  }
+
+  /* Compact, scannable Thu / Chi / Tiết kiệm cards on phone */
+  .big-metrics-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .big-metric-card {
+    padding: 14px 16px;
+    gap: 5px;
+  }
+
+  .big-metric-value {
+    font-size: 1.45rem;
+  }
+
+  /* Put Entry Form above heavy analytics on phone? No — bottom nav jumps directly,
+     and keep inputs 16px so iOS Safari doesn't auto-zoom */
+  .form-group input,
+  .form-group select {
+    font-size: 16px;
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+
+  .btn {
+    min-height: 42px;
+  }
+
+  .chip-btn {
+    padding: 6px 11px;
+    font-size: 0.78rem;
+  }
+
+  .tag-pill-ui {
+    padding: 9px 15px;
+    font-size: 0.86rem;
+  }
+
+  .cal-day {
+    height: 38px;
+    font-size: 0.8rem;
+  }
+
+  .donut-visual {
+    width: 186px;
+    height: 186px;
+  }
+
+  .donut-center-pct {
+    font-size: 1.5rem;
+  }
+
+  /* Mobile Bottom Nav Bar */
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: color-mix(in srgb, var(--surface) 95%, transparent);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border-strong);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+  }
+
+  .mnav-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 4px;
+    font-family: inherit;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 8px;
+  }
+
+  .mnav-btn.is-active,
+  .mnav-btn:active {
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  /* Tour card becomes bottom sheet on mobile */
+  .tour-card {
+    left: 12px;
+    right: 12px;
+    bottom: 72px;
+    width: auto;
+    padding: 16px;
+  }
+
+  .toast {
+    left: 12px;
+    right: 12px;
+    bottom: 74px;
+    text-align: center;
+  }
+}
+
 @media (max-width: 600px) {
   .container { padding: 0 12px; }
   .hide-sm { display: none; }
   .form-row-2,
   .cycle-selector { grid-template-columns: 1fr; }
   .donut-layout { justify-content: center; }
-  .entry-money-grid { grid-template-columns: 1fr; }
+  .entry-money-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .entry-money { font-size: 0.78rem; }
   .duration-helper { grid-template-columns: 76px 1fr; }
   .duration-helper button { grid-column: 1 / -1; }
 }
