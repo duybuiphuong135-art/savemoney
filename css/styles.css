@@ -2040,6 +2040,31 @@ label.icon-btn:focus-within {
     border-radius: var(--radius-md);
   }
 
+  /* Mobile order: place Nhập Thu & Chi right after Mục tiêu tiết kiệm chính,
+     followed by predictions/results, then Lịch sử Tiết kiệm */
+  .workspace-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .workspace-side {
+    display: contents;
+  }
+
+  #sectionEntry {
+    order: 1;
+  }
+
+  .workspace-main {
+    order: 2;
+    gap: 14px;
+  }
+
+  #sectionHistory {
+    order: 3;
+  }
+
   /* Scrollable goal tabs on mobile */
   .goal-tabs-bar {
     flex-direction: column;
